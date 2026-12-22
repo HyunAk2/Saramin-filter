@@ -1,0 +1,4 @@
+html:not(.snf-show) .snf-applied { display: none !important; }
+html.snf-show .snf-applied { opacity: .45; }
+#snf-bar { position: fixed; left: 16px; bottom: 16px; z-index: 99999; padding: 10px 14px; border: 0; border-radius: 20px;
+  background: #222; color: #fff; font-size: 13px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
