@@ -14,7 +14,7 @@
   const panel = document.createElement('div');
   panel.id = 'snf-panel';
 
-  // 체크하면 백엔드이면서 Java·Spring인 공고만 남기고, 지원한 공고는 항상 숨긴다
+  // 체크하면 Java·Spring 공고만 남기고, 지원한 공고는 항상 숨긴다
   const focusBox = document.createElement('input');
   focusBox.type = 'checkbox';
   focusBox.checked = focus;
@@ -25,7 +25,7 @@
   });
   const focusLabel = document.createElement('label');
   focusLabel.className = 'snf-focus';
-  focusLabel.append(focusBox, '백엔드 Java·Spring만, 지원한 공고 숨기기');
+  focusLabel.append(focusBox, 'Java·Spring 공고만, 지원한 공고 숨기기');
   panel.append(focusLabel);
   const button = () => {
     const b = document.createElement('button');
@@ -62,7 +62,7 @@
     const n = SNF.mark(document, applied, currentId);
     const showNow = show && !focus;
     document.documentElement.classList.toggle('snf-show', showNow);
-    const left = `남은 공고 ${SNF.filterTopic(document, focus ? 'both' : topic)}개`;
+    const left = `남은 공고 ${SNF.filterTopic(document, focus ? 'java' : topic)}개`;
     if (count.textContent !== left) count.textContent = left;
     topics.forEach(([key, b]) => {
       b.setAttribute('aria-pressed', !focus && key === topic);

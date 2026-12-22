@@ -23,8 +23,5 @@ const q = new JSDOM(`<div id="rec-1" class="list_item"><div class="job_tit"><a>�
 <div id="rec-2" class="list_item"><div class="job_tit"><a>디자이너</a></div></div><ul><li id="grand_link_3">Spring 개발</li><li id="menu">메뉴</li></ul>`).window.document;
 assert.equal(S.filterTopic(q, 'java'), 2);
 assert.deepEqual([...q.querySelectorAll('.snf-offtopic')].map(e => e.id), ['rec-2']);
-assert(M('Java 백엔드 개발자', 'both') && M('서버개발 / Spring', 'both'));
-assert(!M('백엔드/서버개발', 'both') && !M('SpringBoot', 'both') && !M('프론트엔드', 'both'));
-assert.equal(S.filterTopic(q, 'both'), 0);
 assert.equal(S.filterTopic(q, 'all'), 3);
 console.log('topic ok');

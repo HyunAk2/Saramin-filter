@@ -52,7 +52,6 @@ const SNF = {
   matches(text, topic) {
     if (topic === 'java') return SNF.TOPICS.java.test(text);
     if (topic === 'backend') return SNF.TOPICS.backend.test(text) || SNF.TOPICS.java.test(text);
-    if (topic === 'both') return SNF.TOPICS.backend.test(text) && SNF.TOPICS.java.test(text);
     return true;
   },
 
