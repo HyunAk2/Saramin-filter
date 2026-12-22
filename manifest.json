@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "사람인 미지원 공고만 보기",
+  "version": "1.0.0",
+  "description": "사람인에서 이미 지원한 공고를 목록에서 숨깁니다.",
+  "permissions": ["storage"],
+  "content_scripts": [{
+    "matches": ["https://www.saramin.co.kr/*"],
+    "js": ["core.js", "content.js"],
+    "css": ["style.css"],
+    "run_at": "document_end"
+  }]
+}
