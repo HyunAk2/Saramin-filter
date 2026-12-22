@@ -43,6 +43,40 @@ const SNF = {
     return m ? m[1] : null;
   },
 
+  // 직무 필터. '자바라', '자바스크립트', '스프링쿨러'는 제외한다
+  TOPICS: {
+    java: /(^|[^a-z])java(?!\s*script)|자바(?!라|\s*스크립트)|spring|스프링(?!쿨러)|(^|[^a-z])(jsp|jpa)([^a-z]|$)|전자정부/i,
+    backend: /백\s*엔드|back[\s-]*end|서버\s*개발/i
+  },
+
+  matches(text, topic) {
+    if (topic === 'java') return SNF.TOPICS.java.test(text);
+    if (topic === 'backend') return SNF.TOPICS.backend.test(text) || SNF.TOPICS.java.test(text);
+    return true;
+  },
+
+  // 제목과 직무 태그. 붙어 있는 태그가 한 단어로 읽히지 않게 띄어 쓴다
+  cardText(card) {
+    const parts = card.querySelectorAll('.job_tit a, .job_sector');
+    const out = [];
+    const walk = n => n.nodeType === 3 ? out.push(n.data) : n.childNodes.forEach(walk);
+    (parts.length ? parts : [card]).forEach(walk);
+    return out.map(t => t.trim()).filter(Boolean).join(' ');
+  },
+
+  // 고른 직무가 아닌 공고 카드를 숨기고, 화면에 남은 공고 수를 돌려준다
+  filterTopic(root, topic) {
+    const left = new Set();
+    root.querySelectorAll('.item_recruit, .list_item, li[id*="_link_"]').forEach(card => {
+      const id = SNF.ownId(card);
+      if (!id) return;
+      const ok = SNF.matches(SNF.cardText(card), topic);
+      card.classList.toggle('snf-offtopic', !ok);
+      if (ok && !card.classList.contains('snf-applied')) left.add(id);
+    });
+    return left.size;
+  },
+
   // applied에 있는 공고의 카드에 표시를 붙이고, 숨긴 공고 수를 돌려준다
   mark(root, applied, currentId) {
     root.querySelectorAll('.snf-applied').forEach(c => {
