@@ -1,4 +1,7 @@
-html:not(.snf-show) .snf-applied { display: none !important; }
+html:not(.snf-show) .snf-applied, .snf-offtopic { display: none !important; }
 html.snf-show .snf-applied { opacity: .45; }
-#snf-bar { position: fixed; left: 16px; bottom: 16px; z-index: 99999; padding: 10px 14px; border: 0; border-radius: 20px;
-  background: #222; color: #fff; font-size: 13px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+#snf-panel { position: fixed; left: 16px; bottom: 16px; z-index: 99999; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  max-width: 330px; padding: 10px; border-radius: 12px; background: #222; color: #fff; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+#snf-panel button { padding: 5px 10px; border: 0; border-radius: 14px; background: #444; color: #fff; font-size: 13px; cursor: pointer; }
+#snf-panel button[aria-pressed="true"] { background: #4876ef; }
+#snf-panel a { color: #9dbbff; font-size: 13px; text-decoration: underline; }

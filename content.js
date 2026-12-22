@@ -5,25 +5,51 @@
   const FULL_EVERY = 12 * 60 * 60 * 1000; // 지원 취소까지 반영하는 전체 새로고침
   const QUICK_EVERY = 20 * 1000;          // 방금 지원한 공고만 확인
   const currentId = SNF.recIdx(location.search);
-  const saved = await chrome.storage.local.get({ ids: [], fullAt: 0, quickAt: 0, show: false });
+  const saved = await chrome.storage.local.get({ ids: [], fullAt: 0, quickAt: 0, show: false, topic: 'all' });
   let applied = new Set(saved.ids);
-  let { fullAt, quickAt, show } = saved;
+  let { fullAt, quickAt, show, topic } = saved;
   let state = '';
   let syncing = false;
 
-  const bar = document.createElement('button');
-  bar.id = 'snf-bar';
-  bar.type = 'button';
+  const panel = document.createElement('div');
+  panel.id = 'snf-panel';
+  const button = () => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    panel.append(b);
+    return b;
+  };
+
+  const topics = Object.entries({ all: '전체', backend: '백엔드', java: 'Java·Spring' }).map(([key, label]) => {
+    const b = button();
+    b.textContent = label;
+    b.addEventListener('click', () => {
+      topic = key;
+      chrome.storage.local.set({ topic });
+      render();
+    });
+    return [key, b];
+  });
+  const count = document.createElement('span');
+  const find = document.createElement('a');
+  find.href = '/zf_user/search/recruit?searchword=' + encodeURIComponent('백엔드 java spring') + '&recruitPageCount=100';
+  find.textContent = '백엔드 Java Spring 검색';
+  panel.append(count, find);
+
+  const bar = button();
   bar.addEventListener('click', () => {
     show = !show;
     chrome.storage.local.set({ show });
     render();
   });
-  document.body.append(bar);
+  document.body.append(panel);
 
   function render() {
     const n = SNF.mark(document, applied, currentId);
     document.documentElement.classList.toggle('snf-show', show);
+    const left = `남은 공고 ${SNF.filterTopic(document, topic)}개`;
+    if (count.textContent !== left) count.textContent = left;
+    topics.forEach(([key, b]) => b.setAttribute('aria-pressed', key === topic));
     const text = state || (show ? `지원한 공고 ${n}개 표시 중 · 눌러서 숨기기` : `지원한 공고 ${n}개 숨김 · 눌러서 보기`);
     if (bar.textContent !== text) bar.textContent = text;
   }
