@@ -4,4 +4,7 @@ html.snf-show .snf-applied { opacity: .45; }
   max-width: 330px; padding: 10px; border-radius: 12px; background: #222; color: #fff; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 #snf-panel button { padding: 5px 10px; border: 0; border-radius: 14px; background: #444; color: #fff; font-size: 13px; cursor: pointer; }
 #snf-panel button[aria-pressed="true"] { background: #4876ef; }
+#snf-panel button:disabled { opacity: .5; cursor: default; }
+#snf-panel .snf-focus { display: flex; align-items: center; gap: 6px; width: 100%; cursor: pointer; }
+#snf-panel .snf-focus input { width: 16px; height: 16px; margin: 0; accent-color: #4876ef; cursor: pointer; }
 #snf-panel a { color: #9dbbff; font-size: 13px; text-decoration: underline; }

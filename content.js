@@ -5,14 +5,28 @@
   const FULL_EVERY = 12 * 60 * 60 * 1000; // 지원 취소까지 반영하는 전체 새로고침
   const QUICK_EVERY = 20 * 1000;          // 방금 지원한 공고만 확인
   const currentId = SNF.recIdx(location.search);
-  const saved = await chrome.storage.local.get({ ids: [], fullAt: 0, quickAt: 0, show: false, topic: 'all' });
+  const saved = await chrome.storage.local.get({ ids: [], fullAt: 0, quickAt: 0, show: false, topic: 'all', focus: false });
   let applied = new Set(saved.ids);
-  let { fullAt, quickAt, show, topic } = saved;
+  let { fullAt, quickAt, show, topic, focus } = saved;
   let state = '';
   let syncing = false;
 
   const panel = document.createElement('div');
   panel.id = 'snf-panel';
+
+  // 체크하면 백엔드이면서 Java·Spring인 공고만 남기고, 지원한 공고는 항상 숨긴다
+  const focusBox = document.createElement('input');
+  focusBox.type = 'checkbox';
+  focusBox.checked = focus;
+  focusBox.addEventListener('change', () => {
+    focus = focusBox.checked;
+    chrome.storage.local.set({ focus });
+    render();
+  });
+  const focusLabel = document.createElement('label');
+  focusLabel.className = 'snf-focus';
+  focusLabel.append(focusBox, '백엔드 Java·Spring만, 지원한 공고 숨기기');
+  panel.append(focusLabel);
   const button = () => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -46,11 +60,16 @@
 
   function render() {
     const n = SNF.mark(document, applied, currentId);
-    document.documentElement.classList.toggle('snf-show', show);
-    const left = `남은 공고 ${SNF.filterTopic(document, topic)}개`;
+    const showNow = show && !focus;
+    document.documentElement.classList.toggle('snf-show', showNow);
+    const left = `남은 공고 ${SNF.filterTopic(document, focus ? 'both' : topic)}개`;
     if (count.textContent !== left) count.textContent = left;
-    topics.forEach(([key, b]) => b.setAttribute('aria-pressed', key === topic));
-    const text = state || (show ? `지원한 공고 ${n}개 표시 중 · 눌러서 숨기기` : `지원한 공고 ${n}개 숨김 · 눌러서 보기`);
+    topics.forEach(([key, b]) => {
+      b.setAttribute('aria-pressed', !focus && key === topic);
+      b.disabled = focus;
+    });
+    bar.disabled = focus;
+    const text = state || (showNow ? `지원한 공고 ${n}개 표시 중 · 눌러서 숨기기` : `지원한 공고 ${n}개 숨김` + (focus ? '' : ' · 눌러서 보기'));
     if (bar.textContent !== text) bar.textContent = text;
   }
 
